@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ショートメールで案内｜株式会社 弘善社</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f66ad">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="ショートメール送信">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<style>
+  /* 形は form.html と同じ。色は明るい地に青（2026-12-19 ユーザー：「明るい色にして」「青を基調として」。注文フォームの黒と金とは変えてある）。色を変えるときは、ここの値だけを変える */
+  :root {
+    --paper: #eef4fb; --head: #ffffff; --head-line: #c2d6ea; --on-bg: #24364a; --on-bg-strong: #12263a; --on-bg-sub: #55677a; --on-bg-gold: #1f66ad; --rule: #3f7fbf; --star: #3f7fbf;
+    --note-bg: #e1eefb; --note-line: #a9c8e6; --note-ink: #1d4a78;
+    --card: #ffffff; --card-line: #c2d6ea; --field: #fbfdff; --ink: #1a2530; --label: #33475b; --sub: #5b6b7b; --line: #c9d6e3;
+    --accent: #1f66ad; --accent-d: #174f87; --btn-line: #1f66ad; --soft: #e8f1fa; --soft-line: #bcd3ea; --focus: #7fb0e0;
+    --warn: #b3261e; --off: #a3adb8;
+    --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--on-bg);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  #app { max-width: 560px; margin: 0 auto; padding: 0 16px 60px; }
+  header { text-align: center; margin: 0 -16px 22px; padding: 30px 16px 26px; background: var(--head); border-bottom: 1px solid var(--head-line); }
+  header .co { margin: 0 0 12px; font-size: 13px; letter-spacing: .3em; color: var(--on-bg-gold); }
+  header h1 { margin: 6px 0 0; font: 600 22px/1.5 var(--mincho); font-size: clamp(19px, 5.6vw, 25px); letter-spacing: .12em; color: var(--on-bg-strong); }
+  header h1::after { content: ""; display: block; width: 100px; height: 1px; background: var(--rule); margin: 14px auto 0; }
+  .lead { margin: 0 4px 16px; font-size: 15px; line-height: 1.9; }
+  .notice { margin: 0 0 16px; padding: 14px 16px; background: var(--note-bg); border: 1px solid var(--note-line); color: var(--note-ink); font-size: 15px; }
+  .card { background: var(--card); color: var(--ink); border: 1px solid var(--card-line); padding: 24px 18px 20px; margin: 0 0 20px; box-shadow: 0 6px 18px rgba(31, 102, 173, .08); }
+  .fld { margin: 0 0 22px; }
+  .fld > label { display: block; font-weight: 600; font-size: 15px; color: var(--label); margin-bottom: 5px; }
+  .hint { margin: 5px 0 0; font-size: 14px; color: var(--sub); }
+  input[type=tel], textarea {
+    display: block; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 0; background: var(--field); color: var(--ink);
+    font: inherit; font-size: 17px; -webkit-appearance: none; appearance: none;
+  }
+  input[type=tel] { font-size: 22px; letter-spacing: .06em; }
+  textarea { min-height: 120px; line-height: 1.7; resize: vertical; }
+  input:focus, textarea:focus, a.btn:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+  .err { display: none; margin: 6px 0 0; color: var(--warn); font-size: 15px; font-weight: 600; }
+  .bad .err { display: block; }
+  .bad input { border-color: var(--warn); }
+  .url { margin: 8px 0 0; padding: 10px 12px; background: var(--soft); border: 1px solid var(--soft-line); font-size: 13px; line-height: 1.5; color: var(--label); word-break: break-all; }
+  .url b { display: block; margin-bottom: 2px; font-size: 14px; color: var(--label); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px; padding: 12px 16px; border: 1px solid var(--btn-line); border-radius: 0; background: var(--accent); color: #fff; font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-align: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .btn:active { background: var(--accent-d); }
+  .btn.ghost { min-height: 50px; margin-top: 12px; background: var(--field); color: var(--accent); border: 1.5px solid var(--accent); font-size: 16px; letter-spacing: .04em; }
+  .steps { margin: 0; padding: 0 0 0 1.4em; font-size: 15px; line-height: 1.9; }
+  .said { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--accent-d); min-height: 1.7em; }
+  footer { margin: 4px 4px 0; font-size: 14px; line-height: 1.8; color: var(--on-bg-sub); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <p class="co" id="co"></p>
+    <h1>ショートメールで<br>ご注文フォームを案内する</h1>
+  </header>
+
+  <p class="lead">お客様の携帯番号を入れて、下のボタンを押してください。このスマホのメッセージアプリが、あて先と文の入った状態で開きます。</p>
+  <p class="notice" id="pcNote" hidden>このページは、スマホで開いて使います。パソコンでは、ボタンを押してもメッセージアプリが開かないことがあります。</p>
+
+  <div class="card">
+    <div class="fld" id="wTel">
+      <label for="fTel">お客様の携帯番号</label>
+      <input type="tel" id="fTel" inputmode="numeric" autocomplete="off" placeholder="090 1234 5678" maxlength="20">
+      <p class="err" id="eTel">携帯電話の番号（090・080・070 などで始まる 11 けた）を入れてください。</p>
+      <p class="hint">「-」や空白は、入れても入れなくてもかまいません。</p>
+    </div>
+
+    <div class="fld">
+      <label for="fText">送る文（直せます）</label>
+      <textarea id="fText" maxlength="300"></textarea>
+      <div class="url"><b>文のあとに、この URL が付きます</b><span id="url"></span></div>
+      <p class="hint" id="count"></p>
+    </div>
+
+    <a class="btn" id="go" href="#" target="_top" rel="noopener">メッセージアプリを開く</a>
+    <button type="button" class="btn ghost" id="copy">文と URL をコピーする</button>
+    <button type="button" class="btn ghost" id="next">番号を消して、次の方へ</button>
+    <p class="said" id="said" role="status"></p>
+  </div>
+
+  <div class="card">
+    <ol class="steps">
+      <li>携帯番号を入れる</li>
+      <li>「メッセージアプリを開く」を押す</li>
+      <li>開いた画面で、あて先と文を見て「送信」を押す</li>
+    </ol>
+  </div>
+
+  <footer>
+    送り主は、このスマホの電話番号になります。<br>
+    入れた番号は、このページからどこにも送られず、記録もされません。
+  </footer>
+</div>
+
+<script>var BOOT = {"company":"株式会社 弘善社","text":"弘善社です。供花・お供えのご注文は、こちらから承ります。","url":"https://kouzensya.github.io/order/"};</script>
+<script>
+(function () {
+  var B = BOOT || {};
+  function $(id) { return document.getElementById(id); }
+  var tel = $('fTel'), text = $('fText'), go = $('go');
+
+  $('co').textContent = B.company || '';
+  $('url').textContent = B.url || '（フォームの URL がまだ決まっていません）';
+  text.value = B.text || '';
+  if (!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) $('pcNote').hidden = false;
+
+  // 全角の数字・「-」・空白・かっこを取り、+81 は 0 に直す
+  function digits(v) {
+    var s = String(v || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/^\s*[+＋]\s*81[\s\-‐－ー―]*/, '0').replace(/[^0-9]/g, '');
+    return s;
+  }
+  function isMobile(n) { return /^0[6-9]0\d{8}$/.test(n); }
+  function body() {
+    var t = String(text.value || '').replace(/\s+$/, '');
+    return B.url ? (t ? t + '\n' : '') + B.url : t;
+  }
+  // 「sms:番号?&body=文」は、iPhone でも Android でも、あて先と文が入った状態で開く
+  function link() { return 'sms:' + digits(tel.value) + '?&body=' + encodeURIComponent(body()); }
+
+  function say(m) { $('said').textContent = m || ''; }
+  function count() {
+    var n = body().length;
+    $('count').textContent = '全部で ' + n + ' 文字です。長い文は、2 通以上に分かれて届くことがあります。';
+  }
+  function sync() {
+    var n = digits(tel.value);
+    go.setAttribute('href', isMobile(n) ? link() : '#');
+    if (isMobile(n)) $('wTel').classList.remove('bad');
+    count();
+  }
+
+  tel.addEventListener('input', function () { say(''); sync(); });
+  text.addEventListener('input', function () { say(''); sync(); });
+
+  go.addEventListener('click', function (ev) {
+    var n = digits(tel.value);
+    if (!isMobile(n)) {
+      ev.preventDefault();
+      $('wTel').classList.add('bad');
+      tel.focus();
+      say('');
+      return;
+    }
+    go.setAttribute('href', link());   // 押した時の中身で開く
+    say('メッセージアプリが開いたら、あて先と文を見て「送信」を押してください。');
+  });
+
+  $('copy').addEventListener('click', function () {
+    var t = body();
+    function done(ok) { say(ok ? 'コピーしました。メッセージアプリに貼り付けられます。' : 'コピーできませんでした。文を長押しして、コピーしてください。'); }
+    function old() {
+      var a = document.createElement('textarea');
+      a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.top = '-1000px';
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(a);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, old);
+    else old();
+  });
+
+  $('next').addEventListener('click', function () {
+    tel.value = '';
+    $('wTel').classList.remove('bad');
+    say('');
+    sync();
+    tel.focus();
+  });
+
+  sync();
+})();
+</script>
+</body>
+</html>
